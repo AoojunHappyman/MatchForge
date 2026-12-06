@@ -23,7 +23,8 @@ ruff format --check .
 On the provisioned workstation, run `. ./scripts/environment.ps1` first. This sets
 Java 17, .venv Python, Hadoop helpers, and D: temp/cache paths for this shell only.
 Use `--config config/local-low-memory.yaml` for pipeline and inspection commands
-on this machine: it uses local[2], a 768m driver and 4 shuffle partitions.
+on this machine: it uses local[1], a 512m driver and 2 shuffle partitions, with SerialGC
+and C1-only JIT compilation to reduce native-memory demand.
 Run Spark jobs sequentially because Windows has limited available commit memory.
 The generated `.runtime` directory is intentionally excluded from Git.
 
@@ -86,3 +87,23 @@ Published research/analysis must credit StatsBomb and use the logo from the
 [StatsBomb media pack](https://statsbomb.com/media-pack/), according to the source
 README. Review the source license before any redistribution. Raw data and generated
 datasets are not committed or pushed by this implementation.
+
+
+## Windows troubleshooting
+
+If PowerShell blocks the local environment script, allow local scripts for this
+terminal only, then load the environment:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+. ./scripts/environment.ps1
+```
+
+Py4J connection-reset/refused messages can be secondary symptoms of a JVM crash.
+Check the newest `hs_err_pid*.log` and the run report before treating this as an
+HTTP problem. The 2026-12-06 recurrence exhausted native memory in C2 compilation
+with the previous 768m profile. The current low-memory profile limits worker count,
+heap, GC threads and JIT compilation. Previously published Silver data survives a
+failed transformation. Run Spark jobs sequentially. Available Windows commit
+memory can change as other applications allocate memory; a smaller profile cannot
+guarantee operation when the system has no remaining commit capacity.

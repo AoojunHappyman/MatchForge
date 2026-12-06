@@ -312,3 +312,28 @@ Data attribution: **StatsBomb Open Data / Hudl**,
 [official source](https://github.com/hudl/open-data). Follow the source attribution
 and license requirements described in [setup.md](setup.md). Raw datasets are not
 redistributed through Git.
+
+
+## Post-publication Windows memory recovery — 6 December 2026
+
+User run `5f6164398ed14047b3269a098dd5fdc2` failed even with the previous
+768m/local[2] profile. `hs_err_pid15464.log` identifies native malloc exhaustion
+inside C2 CompilerThread0, not an HTTP/network outage. Windows available commit
+memory was constrained despite available physical RAM. Py4J reset/refused errors
+were secondary symptoms of the terminated JVM.
+
+The current `config/local-low-memory.yaml` now uses local[1], 512m heap, two shuffle
+partitions, SerialGC, one active processor, C1-only compilation and a 64m code cache.
+Default pipeline.yaml remains unchanged. Earlier benchmarks in this report describe
+the earlier profile and must not be attributed to this new configuration.
+
+Actual recovery run `0eb726e785524782b8c4936bed8ba2c4` processed all 64 matches and published all nine tables
+successfully in **125.986 seconds**. Quality status PASS,
+zero invalid records, the same 14 documented source-warning alternatives, and
+bidirectional staged Parquet roundtrip equality PASS. Counts remain unchanged.
+Ruff lint and formatting checks passed. This config-only change was verified with
+the complete real-data pipeline; the unchanged Python test suite was not rerun.
+
+This reduces JVM memory demand, but no local configuration guarantees execution
+when unrelated workloads exhaust Windows commit capacity. No global pagefile
+settings were changed and no other applications were terminated.

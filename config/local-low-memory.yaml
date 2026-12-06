@@ -2,13 +2,13 @@ project:
   name: PitchIQ
   environment: development
 spark:
-  master: local[2]
-  driver_memory: 768m
-  shuffle_partitions: 4
+  master: local[1]
+  driver_memory: 512m
+  shuffle_partitions: 2
   adaptive_execution: true
   timezone: UTC
   log_level: WARN
-  driver_java_options: -XX:ActiveProcessorCount=2 -XX:ReservedCodeCacheSize=128m
+  driver_java_options: -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=64m
 ingestion:
   provider: statsbomb
   request_timeout: 30
