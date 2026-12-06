@@ -1,0 +1,31 @@
+project:
+  name: PitchIQ
+  environment: development
+spark:
+  master: local[2]
+  driver_memory: 768m
+  shuffle_partitions: 4
+  adaptive_execution: true
+  timezone: UTC
+  log_level: WARN
+  driver_java_options: -XX:ActiveProcessorCount=2 -XX:ReservedCodeCacheSize=128m
+ingestion:
+  provider: statsbomb
+  request_timeout: 30
+  max_retries: 3
+  concurrency: 4
+competitions:
+- competition_id: 43
+  season_id: 106
+storage:
+  bronze_path: data/bronze
+  silver_path: data/silver
+  quarantine_path: data/quarantine
+  metadata_path: data/metadata
+  format: parquet
+  compression: snappy
+quality:
+  fail_on_critical: true
+logging:
+  level: INFO
+  directory: logs
