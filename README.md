@@ -5,6 +5,8 @@
 > and [engineering report](docs/phase1_report.md). The original specification below is
 > preserved. The CLI package remains `pitchiq`. Phase 2 Gold analytics are described in
 > [the Gold dictionary](docs/gold_data_dictionary.md) and [Phase 2 report](docs/phase2_report.md).
+> Phase 3: [warehouse setup](docs/warehouse_schema.md),
+> [REST API](docs/api_reference.md), and [execution report](docs/phase3_report.md).
 
 **Phase 1: Data Engineering Foundation**
 

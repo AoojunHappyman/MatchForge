@@ -1,0 +1,224 @@
+{
+  "dim_competitions": {
+    "source": "competitions",
+    "layer": "silver",
+    "keys": [
+      "competition_id",
+      "season_id"
+    ],
+    "columns": {
+      "competition_id": "int",
+      "season_id": "int",
+      "competition_name": "string",
+      "season_name": "string",
+      "country_name": "string",
+      "competition_gender": "string",
+      "competition_international": "boolean",
+      "competition_youth": "boolean"
+    }
+  },
+  "dim_teams": {
+    "source": "teams",
+    "layer": "silver",
+    "keys": [
+      "team_id"
+    ],
+    "columns": {
+      "team_id": "int",
+      "team_name": "string",
+      "country_name": "string",
+      "team_gender": "string"
+    }
+  },
+  "dim_players": {
+    "source": "players",
+    "layer": "silver",
+    "keys": [
+      "player_id"
+    ],
+    "columns": {
+      "player_id": "bigint",
+      "player_name": "string",
+      "player_nickname": "string",
+      "country_name": "string"
+    }
+  },
+  "dim_matches": {
+    "source": "matches",
+    "layer": "silver",
+    "keys": [
+      "match_id"
+    ],
+    "columns": {
+      "match_id": "bigint",
+      "competition_id": "int",
+      "season_id": "int",
+      "match_date": "date",
+      "kick_off": "string",
+      "home_team_id": "int",
+      "away_team_id": "int",
+      "home_score": "int",
+      "away_score": "int",
+      "match_week": "int",
+      "competition_stage": "string",
+      "stadium_name": "string",
+      "referee_name": "string"
+    }
+  },
+  "fact_player_match_stats": {
+    "source": "player_match_stats",
+    "layer": "gold",
+    "keys": [
+      "match_id",
+      "team_id",
+      "player_id"
+    ],
+    "columns": {
+      "competition_id": "int",
+      "season_id": "int",
+      "match_id": "bigint",
+      "match_date": "date",
+      "team_id": "int",
+      "opponent_team_id": "int",
+      "is_home": "boolean",
+      "player_id": "bigint",
+      "player_name": "string",
+      "position_name": "string",
+      "is_starter": "boolean",
+      "minutes_played": "double",
+      "goals": "bigint",
+      "assists": "bigint",
+      "own_goals": "bigint",
+      "shots": "bigint",
+      "shots_on_target": "bigint",
+      "passes_attempted": "bigint",
+      "passes_completed": "bigint",
+      "key_passes": "bigint",
+      "chances_created": "bigint",
+      "xg": "double",
+      "xa": "double",
+      "pass_completion_pct": "double",
+      "goals_per90": "double",
+      "assists_per90": "double",
+      "xg_per90": "double",
+      "xa_per90": "double",
+      "shots_per90": "double",
+      "chances_created_per90": "double"
+    }
+  },
+  "fact_team_match_stats": {
+    "source": "team_match_stats",
+    "layer": "gold",
+    "keys": [
+      "match_id",
+      "team_id"
+    ],
+    "columns": {
+      "competition_id": "int",
+      "season_id": "int",
+      "match_id": "bigint",
+      "match_date": "date",
+      "team_id": "int",
+      "opponent_team_id": "int",
+      "is_home": "boolean",
+      "team_name": "string",
+      "goals_for": "bigint",
+      "goals_against": "bigint",
+      "goal_difference": "bigint",
+      "own_goals": "bigint",
+      "shots": "bigint",
+      "shots_on_target": "bigint",
+      "passes_attempted": "bigint",
+      "passes_completed": "bigint",
+      "key_passes": "bigint",
+      "chances_created": "bigint",
+      "xg": "double",
+      "xga": "double",
+      "xg_difference": "double",
+      "pass_completion_pct": "double",
+      "clean_sheet": "boolean",
+      "regulation_result": "string",
+      "match_result": "string",
+      "shootout_result": "string"
+    }
+  },
+  "fact_player_tournament_stats": {
+    "source": "player_tournament_stats",
+    "layer": "gold",
+    "keys": [
+      "competition_id",
+      "season_id",
+      "team_id",
+      "player_id"
+    ],
+    "columns": {
+      "competition_id": "int",
+      "season_id": "int",
+      "team_id": "int",
+      "team_name": "string",
+      "player_id": "bigint",
+      "player_name": "string",
+      "primary_position": "string",
+      "appearances": "bigint",
+      "starts": "bigint",
+      "minutes_played": "double",
+      "goals": "bigint",
+      "assists": "bigint",
+      "own_goals": "bigint",
+      "shots": "bigint",
+      "shots_on_target": "bigint",
+      "passes_attempted": "bigint",
+      "passes_completed": "bigint",
+      "key_passes": "bigint",
+      "chances_created": "bigint",
+      "xg": "double",
+      "xa": "double",
+      "pass_completion_pct": "double",
+      "goals_per90": "double",
+      "assists_per90": "double",
+      "xg_per90": "double",
+      "xa_per90": "double",
+      "shots_per90": "double",
+      "chances_created_per90": "double"
+    }
+  },
+  "fact_team_tournament_stats": {
+    "source": "team_tournament_stats",
+    "layer": "gold",
+    "keys": [
+      "competition_id",
+      "season_id",
+      "team_id"
+    ],
+    "columns": {
+      "competition_id": "int",
+      "season_id": "int",
+      "team_id": "int",
+      "team_name": "string",
+      "matches_played": "bigint",
+      "wins": "bigint",
+      "draws": "bigint",
+      "losses": "bigint",
+      "shootout_wins": "bigint",
+      "shootout_losses": "bigint",
+      "clean_sheets": "bigint",
+      "goals_for": "bigint",
+      "goals_against": "bigint",
+      "goal_difference": "bigint",
+      "own_goals": "bigint",
+      "shots": "bigint",
+      "shots_on_target": "bigint",
+      "passes_attempted": "bigint",
+      "passes_completed": "bigint",
+      "key_passes": "bigint",
+      "chances_created": "bigint",
+      "xg": "double",
+      "xga": "double",
+      "xg_difference": "double",
+      "pass_completion_pct": "double",
+      "goals_per_match": "double",
+      "xg_per_match": "double",
+      "xga_per_match": "double"
+    }
+  }
+}

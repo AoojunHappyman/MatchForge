@@ -78,6 +78,21 @@ def execute(args: argparse.Namespace) -> int:
             print(json.dumps(report["publication"], indent=2))
             report["status"] = "SUCCESS"
             return 0
+        if args.command == "warehouse":
+            from dotenv import load_dotenv
+
+            from pitchiq.warehouse.loader import run_warehouse
+
+            load_dotenv()
+            jar = Path(os.environ.get("JDBC_JAR", ".runtime/jdbc/postgresql-42.7.8.jar"))
+            if not jar.is_file():
+                raise ValueError("JDBC driver missing; run python scripts/setup_jdbc.py")
+            config["spark"]["jars"] = jar.resolve().as_uri()
+            spark = create_spark(config)
+            run_warehouse(spark, config, args.match_limit, report, logger)
+            quality.update(status="PASS", reason="Warehouse source/JDBC reconciliation passed")
+            report["status"] = "SUCCESS"
+            return 0
         if args.command == "gold":
             from pitchiq.analytics.gold_pipeline import run_gold
             from pitchiq.analytics.quality import GoldQualityGate
@@ -219,7 +234,7 @@ def execute(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=["ingest", "transform", "validate", "run", "status", "gold"]
+        "command", choices=["ingest", "transform", "validate", "run", "status", "gold", "warehouse"]
     )
     parser.add_argument("--config", default="config/pipeline.yaml")
     parser.add_argument("--competition-id", type=int)

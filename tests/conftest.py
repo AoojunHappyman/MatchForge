@@ -14,6 +14,10 @@ from pitchiq.utils.spark_session import create_spark
 @pytest.fixture(scope="session")
 def spark():
     config = load_config(os.getenv("PITCHIQ_TEST_CONFIG", "config/pipeline.yaml"))
+    if os.getenv("MATCHFORGE_TEST_DATABASE") == "1":
+        config["spark"]["jars"] = (
+            Path(os.getenv("JDBC_JAR", ".runtime/jdbc/postgresql-42.7.8.jar")).resolve().as_uri()
+        )
     if not os.getenv("PITCHIQ_TEST_CONFIG"):
         config["spark"].update(
             master="local[2]",

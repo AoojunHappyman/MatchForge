@@ -37,6 +37,8 @@ def create_spark(config: dict[str, Any]) -> SparkSession:
     )
     if settings.get("local_dir"):
         builder = builder.config("spark.local.dir", settings["local_dir"])
+    if settings.get("jars"):
+        builder = builder.config("spark.jars", settings["jars"])
     if settings.get("driver_java_options"):
         builder = builder.config("spark.driver.extraJavaOptions", settings["driver_java_options"])
     spark = builder.getOrCreate()
