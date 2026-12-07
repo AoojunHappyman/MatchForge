@@ -3,7 +3,8 @@
 > **MatchForge implementation:** Phase 1 code and execution evidence are available in
 > [setup instructions](docs/setup.md), [implementation checklist](docs/implementation_plan.md),
 > and [engineering report](docs/phase1_report.md). The original specification below is
-> preserved. The CLI package remains `pitchiq`. No Phase 2 features are implemented.
+> preserved. The CLI package remains `pitchiq`. Phase 2 Gold analytics are described in
+> [the Gold dictionary](docs/gold_data_dictionary.md) and [Phase 2 report](docs/phase2_report.md).
 
 **Phase 1: Data Engineering Foundation**
 

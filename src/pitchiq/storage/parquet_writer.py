@@ -47,8 +47,9 @@ class Publication:
                 writer = writer.partitionBy("competition_id", "season_id")
             writer.parquet((self.stage / name).as_posix())
 
-    def read(self, spark: SparkSession) -> dict[str, DataFrame]:
-        return {name: spark.read.parquet((self.stage / name).as_posix()) for name in CONTRACTS}
+    def read(self, spark: SparkSession, table_names=None) -> dict[str, DataFrame]:
+        names = CONTRACTS if table_names is None else table_names
+        return {name: spark.read.parquet((self.stage / name).as_posix()) for name in names}
 
     def publish(self, metadata: dict) -> None:
         write_json(self.stage / "_publication.json", metadata)
@@ -70,9 +71,13 @@ class Publication:
             self.lock.unlink(missing_ok=True)
 
 
-def verify_roundtrip(original: dict[str, DataFrame], reloaded: dict[str, DataFrame]) -> None:
+def verify_roundtrip(
+    original: dict[str, DataFrame],
+    reloaded: dict[str, DataFrame],
+    column_names: dict[str, list[str]] | None = None,
+) -> None:
     for name, frame in original.items():
-        selected = columns(name)
+        selected = columns(name) if column_names is None else column_names[name]
         left, right = frame.select(*selected), reloaded[name].select(*selected)
         if dict(left.dtypes) != dict(right.dtypes):
             raise ValueError(f"Parquet schema changed: {name}")

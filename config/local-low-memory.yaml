@@ -29,3 +29,6 @@ quality:
 logging:
   level: INFO
   directory: logs
+gold:
+  min_minutes: 180
+  min_passes: 100

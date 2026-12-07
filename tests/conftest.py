@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -12,13 +13,14 @@ from pitchiq.utils.spark_session import create_spark
 
 @pytest.fixture(scope="session")
 def spark():
-    config = load_config()
-    config["spark"].update(
-        master="local[2]",
-        shuffle_partitions=2,
-        driver_memory="768m",
-        driver_java_options="-XX:ActiveProcessorCount=2 -XX:ReservedCodeCacheSize=128m",
-    )
+    config = load_config(os.getenv("PITCHIQ_TEST_CONFIG", "config/pipeline.yaml"))
+    if not os.getenv("PITCHIQ_TEST_CONFIG"):
+        config["spark"].update(
+            master="local[2]",
+            shuffle_partitions=2,
+            driver_memory="768m",
+            driver_java_options="-XX:ActiveProcessorCount=2 -XX:ReservedCodeCacheSize=128m",
+        )
     session = create_spark(config)
     yield session
     session.stop()

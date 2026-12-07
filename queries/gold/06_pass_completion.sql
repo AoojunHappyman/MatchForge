@@ -1,0 +1,1 @@
+SELECT player_id, player_name, passes_attempted, passes_completed, pass_completion_pct FROM player_tournament_stats WHERE passes_attempted >= :min_passes ORDER BY pass_completion_pct DESC NULLS LAST, player_id LIMIT 10;

@@ -21,9 +21,12 @@ from pitchiq.utils.spark_session import create_spark, validate_runtime
 
 def scoped_config(config: dict, limit: int | None) -> dict:
     config = copy.deepcopy(config)
+    config["storage"].setdefault(
+        "gold_path", str(Path(config["storage"]["silver_path"]).parent / "gold")
+    )
     if limit:
         scope = "_".join(f"{c['competition_id']}-{c['season_id']}" for c in config["competitions"])
-        for key in ("silver_path", "quarantine_path"):
+        for key in ("silver_path", "quarantine_path", "gold_path"):
             path = Path(config["storage"][key])
             config["storage"][key] = str(
                 path.parent / "smoke" / f"{scope}-first-{limit}" / path.name
@@ -73,6 +76,16 @@ def execute(args: argparse.Namespace) -> int:
             path = Path(config["storage"]["silver_path"]) / "_publication.json"
             report["publication"] = json.loads(path.read_text()) if path.exists() else None
             print(json.dumps(report["publication"], indent=2))
+            report["status"] = "SUCCESS"
+            return 0
+        if args.command == "gold":
+            from pitchiq.analytics.gold_pipeline import run_gold
+            from pitchiq.analytics.quality import GoldQualityGate
+
+            spark = create_spark(config)
+            gate = GoldQualityGate(spark, run_id, Path(config["storage"]["quarantine_path"]))
+            quality = gate.report
+            run_gold(spark, config, gate, args.match_limit, report, logger)
             report["status"] = "SUCCESS"
             return 0
         if args.command in ("ingest", "run"):
@@ -205,7 +218,9 @@ def execute(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["ingest", "transform", "validate", "run", "status"])
+    parser.add_argument(
+        "command", choices=["ingest", "transform", "validate", "run", "status", "gold"]
+    )
     parser.add_argument("--config", default="config/pipeline.yaml")
     parser.add_argument("--competition-id", type=int)
     parser.add_argument("--season-id", type=int)

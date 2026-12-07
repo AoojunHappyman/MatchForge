@@ -1,0 +1,1 @@
+SELECT match_id, match_date, player_id, player_name, team_id, minutes_played, goals, assists, shots, xg, xa FROM player_match_stats WHERE (:player_id IS NULL OR player_id = :player_id) ORDER BY match_date, match_id, player_id;
