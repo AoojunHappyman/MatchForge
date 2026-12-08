@@ -88,7 +88,9 @@ Existing .env values are preserved. Stop this cluster using:
 pg_ctl -D .runtime/postgres -w stop
 ```
 
-Docker Compose alternative: copy .env.example to .env, replace both password
+The supported Compose image is `postgres:18.6-alpine`, pinned to the PostgreSQL
+version verified by the fresh-checkout warehouse and API tests. No image override
+is required. Docker Compose alternative: copy .env.example to .env, replace both password
 placeholders, and start `docker compose up -d postgres`. The port binds only
 127.0.0.1. Native and Compose alternatives must not use the same port concurrently.
 The Compose PostgreSQL data volume is persistent; do not remove it to rerun loads.

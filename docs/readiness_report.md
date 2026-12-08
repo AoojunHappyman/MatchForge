@@ -10,7 +10,7 @@ Verified 2026-12-07–08 (Asia/Bangkok). No Phase 4 implementation.
 | Fresh real StatsBomb Bronze → Silver → Gold | PASS |
 | Compose migration → JDBC → API with postgres:18.6-alpine | PASS |
 | Repeat warehouse load / preservation after Docker disk move | PASS; all eight table hashes identical |
-| Default postgres:18.6 image on this host | BLOCKED by damaged local image snapshot; not claimed as passing |
+| Former postgres:18.6 image on this host | Damaged local snapshot; superseded by the supported Alpine default |
 | Tests in fresh environment | 76 passed across two runs; details below |
 | Lint, formatting and dependency consistency | PASS |
 
@@ -83,8 +83,9 @@ contained the correct 14,577-byte script, isolating the observed discrepancy to
 local unpacked image storage. Pull/reload attempts did not resolve it.
 No Docker factory reset or volume purge was performed.
 
-The successful Compose test used an explicit override with the official
-postgres:18.6-alpine image. The repository's default image was not silently changed.
+The initial successful Compose test used an explicit override with the official
+postgres:18.6-alpine image. On 2026-12-08, Alpine was selected as the supported
+repository default; the original override is no longer required.
 Project: matchforge-readiness; database: 127.0.0.1:55433; API: 127.0.0.1:8001.
 The separate failed default-image check was stopped and its container removed;
 its empty volume was retained.
@@ -141,16 +142,11 @@ python scripts/setup_jdbc.py
 ```
 
 Configure an ignored .env from .env.example with new passwords,
-DATABASE_PORT=55433 and API_PORT=8001. Create .runtime/compose.readiness.yaml:
-
-```yaml
-services:
-  postgres:
-    image: postgres:18.6-alpine
-```
+DATABASE_PORT=55433 and API_PORT=8001. The committed Compose file selects
+postgres:18.6-alpine directly; no override file is needed.
 
 ```powershell
-docker compose -f docker-compose.yml -f .runtime/compose.readiness.yaml -p matchforge-readiness up -d --wait postgres
+docker compose -p matchforge-readiness up -d --wait postgres
 python -m alembic upgrade head
 python scripts/setup_api_role.py
 python -m pitchiq.pipeline.runner warehouse --config config/local-low-memory.yaml
@@ -172,10 +168,24 @@ verification checkout already has one; use --compare-baseline there.
 
 ## Readiness conclusion
 
-Fresh installation and the complete data/API path are verified on the explicitly
-tested Alpine Compose configuration. The local default-image snapshot remains
-an infrastructure limitation; do not interpret the successful Alpine test as
-proof that this host's postgres:18.6 snapshot works.
+### Supported default verification — 2026-12-08
 
-Repository changes are limited to the environment-probe --config option,
-clarified fresh-install/temp-directory instructions and this report.
+Changed docker-compose.yml to postgres:18.6-alpine and applied that file to the
+verification checkout. Ran Compose config validation and `up -d --wait` with
+only the committed Compose file, without the former override. PostgreSQL was
+healthy; Alembic upgrade head completed. Warehouse run
+972b02a9a0e442c0b450608e34e6e9ed succeeded in 35.686 seconds. The subsequent
+inspection found all eight canonical table hashes identical to the original
+baseline and all 21 HTTP paths successful (19 required endpoints plus docs and
+OpenAPI). Existing data was preserved. Evidence in the verification checkout:
+.runtime/warehouse-default-alpine.log, .runtime/inspection-default-alpine.log,
+reports/pipeline/972b02a9a0e442c0b450608e34e6e9ed.json and
+reports/warehouse/inspection.json. The earlier 76 passing tests remain applicable;
+only the image selection and documentation changed in this follow-up.
+
+Fresh installation and the complete data/API path are verified on the Alpine
+Compose configuration, now the supported default. The damaged local snapshot of
+the former Debian-based image is not used by this configuration.
+
+Repository changes cover the environment-probe --config option, clarified
+fresh-install/temp-directory instructions, the Alpine Compose default and this report.
