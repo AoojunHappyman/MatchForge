@@ -63,7 +63,10 @@ partial production facts. Cleanup of orphan schemas is an operator action.
 
 ## Startup and credentials
 
-Install dependencies and provision the existing Spark runtime first:
+For a fresh checkout, follow [runtime setup](setup.md) first, create a new .venv
+and install the repository with `pip install -r requirements-dev.txt -e .`.
+The environment script only selects already installed runtimes; it does not
+download Python, Java or Hadoop. Then:
 
 ```powershell
 . ./scripts/environment.ps1

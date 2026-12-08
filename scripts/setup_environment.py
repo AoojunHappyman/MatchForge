@@ -1,5 +1,6 @@
 """Validate the installed runtime and exercise a real Spark Parquet round trip."""
 
+import argparse
 import tempfile
 from pathlib import Path
 
@@ -8,8 +9,11 @@ from pitchiq.utils.spark_session import create_spark, validate_runtime
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="config/pipeline.yaml")
+    args = parser.parse_args()
     print(validate_runtime())
-    spark = create_spark(load_config())
+    spark = create_spark(load_config(args.config))
     try:
         with tempfile.TemporaryDirectory() as directory:
             path = (Path(directory) / "probe").as_posix()

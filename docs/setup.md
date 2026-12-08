@@ -6,11 +6,16 @@ its bin directory on PATH. Internet is needed for first dependency/source downlo
 ## Windows PowerShell
 
 ```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+New-Item -ItemType Directory -Force .runtime/tmp,.runtime/pip-cache | Out-Null
+$env:TEMP = (Resolve-Path .runtime/tmp).Path
+$env:TMP = $env:TEMP
+$env:PIP_CACHE_DIR = (Resolve-Path .runtime/pip-cache).Path
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt -e .
-python scripts/setup_environment.py
+python scripts/setup_environment.py --config config/local-low-memory.yaml
 python -m pitchiq.pipeline.runner run --match-limit 3
 python -m pitchiq.pipeline.runner run --competition-id 43 --season-id 106
 python -m pitchiq.pipeline.runner validate
@@ -22,11 +27,18 @@ ruff format --check .
 
 On the provisioned workstation, run `. ./scripts/environment.ps1` first. This sets
 Java 17, .venv Python, Hadoop helpers, and D: temp/cache paths for this shell only.
+This script does not install runtimes: on a fresh checkout, install Python 3.11,
+Java 17 and the Windows Hadoop helpers before using it. Its managed layout expects
+Java under .runtime/java/<jdk-directory> and Hadoop binaries under .runtime/hadoop/bin.
+Alternatively set JAVA_HOME, HADOOP_HOME, PATH and PYSPARK_PYTHON explicitly for
+your independently installed runtimes. Do not copy another checkout's .venv.
 Use `--config config/local-low-memory.yaml` for pipeline and inspection commands
 on this machine: it uses local[1], a 512m driver and 2 shuffle partitions, with SerialGC
 and C1-only JIT compilation to reduce native-memory demand.
 Run Spark jobs sequentially because Windows has limited available commit memory.
 The generated `.runtime` directory is intentionally excluded from Git.
+The environment probe accepts --config so it can use the same memory settings as
+the pipeline; its default remains config/pipeline.yaml.
 
 Native Windows Spark uses Hadoop 3.3.x helpers. This execution downloaded
 `hadoop-3.3.5/bin/{winutils.exe,hadoop.dll}` from
