@@ -123,7 +123,7 @@ def warehouse(spark):
         command.downgrade(cfg, "base")
         command.upgrade(cfg, "head")
         with engine.connect() as conn:
-            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "0001"
+            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == "0002"
         runpy.run_path("scripts/setup_api_role.py")["main"]()
         frames = fixture_frames(spark)
         counts = stage_frames(spark, engine, settings, frames, stage)
@@ -334,3 +334,44 @@ def test_api_role_cannot_write(warehouse):
             conn.execute(sa.text("DELETE FROM dim_players"))
     finally:
         engine.dispose()
+
+
+def test_media_primary_verified_only_and_idempotency(warehouse, client):
+    from pitchiq.media.enrich import upsert_asset
+    from pitchiq.media.models import MEDIA
+
+    engine = warehouse[0]
+    values = dict(
+        player_id=100,
+        external_entity_id="Q1",
+        asset_type="portrait",
+        image_url="https://upload.wikimedia.org/wikipedia/commons/a/a.jpg",
+        source_url="https://commons.wikimedia.org/wiki/File:A.jpg",
+        license="CC BY 4.0",
+        license_url="https://creativecommons.org/licenses/by/4.0/",
+        attribution="Test author",
+        author="Test author",
+        verification_status="verified",
+        is_primary=True,
+    )
+    try:
+        with engine.begin() as conn:
+            assert upsert_asset(conn, "player", values)
+            assert not upsert_asset(conn, "player", values)
+        response = client.get("/api/v1/players/100").json()["data"]
+        assert response["media"]["license"] == "CC BY 4.0"
+        with engine.begin() as conn:
+            conn.execute(MEDIA["player"].update().values(verification_status="pending_review"))
+        assert client.get("/api/v1/players/100").json()["data"]["media"] is None
+    finally:
+        with engine.begin() as conn:
+            conn.execute(MEDIA["player"].delete())
+
+
+def test_additive_options_lab_and_stage_validation(client):
+    assert client.get("/api/v1/analytics/options").json()["data"]["positions"] == ["Forward"]
+    lab = client.get("/api/v1/metadata/data-lab").json()["data"]
+    assert lab["runs"] == []  # Fixture publication has no genuine reports.
+    assert lab["benchmarks"] == []
+    assert client.get("/api/v1/players?stage=Final").status_code == 422
+    assert client.get("/api/v1/matches?stage=Final").json()["data"] == []

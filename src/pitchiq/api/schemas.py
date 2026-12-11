@@ -16,6 +16,7 @@ class Filters(BaseModel):
     min_minutes: float | None = Field(None, ge=0)
     min_passes: int | None = Field(None, ge=0)
     search: str | None = Field(None, min_length=1, max_length=100)
+    stage: str | None = Field(None, min_length=1, max_length=100)
     sort_by: str | None = Field(None, min_length=1, max_length=64)
     sort_order: Literal["asc", "desc"] = "asc"
     page: int = Field(1, ge=1)
@@ -41,11 +42,35 @@ class Resource(BaseModel, Generic[T]):
     data: T
 
 
+class Media(BaseModel):
+    image_url: str
+    source_url: str
+    license: str
+    license_url: str | None
+    author: str | None
+    attribution: str | None
+    asset_type: str
+    external_entity_id: str
+
+
+class EnrichedRow(BaseModel):
+    media: Media | None = None
+    team_media: Media | None = None
+    home_team_media: Media | None = None
+    away_team_media: Media | None = None
+    opponent_team_media: Media | None = None
+    home_team_name: str | None = None
+    away_team_name: str | None = None
+    opponent_team_name: str | None = None
+    team_name: str | None = None
+
+
 TYPES = {"int": int, "bigint": int, "double": float, "string": str, "date": date, "boolean": bool}
 ROWS = {
     name: create_model(
         name,
         __config__=ConfigDict(allow_inf_nan=False),
+        __base__=EnrichedRow,
         **{
             col: (TYPES[typ] if col in spec["keys"] else TYPES[typ] | None, ...)
             for col, typ in spec["columns"].items()
@@ -74,3 +99,7 @@ class Overview(BaseModel):
     matches: int
     teams: int
     players: int
+    players_indexed: int
+    goals: int | None
+    xg: float | None
+    shots: int | None

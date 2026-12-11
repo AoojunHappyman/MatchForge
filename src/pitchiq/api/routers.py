@@ -2,11 +2,33 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Request
 
-from pitchiq.api import repositories, services
+from pitchiq.api import lab, repositories, services
 from pitchiq.api.schemas import ROWS, Collection, Filters, Metadata, Overview, Resource
 
 router = APIRouter(prefix="/api/v1")
 FilterQuery = Annotated[Filters, Query()]
+
+
+@router.get("/analytics/options", tags=["Analytics"])
+def options(
+    request: Request,
+    competition_id: int | None = Query(None, gt=0),
+    season_id: int | None = Query(None, gt=0),
+):
+    return lab.options(
+        request.app.state.engine, Filters(competition_id=competition_id, season_id=season_id)
+    )
+
+
+@router.get("/metadata/data-lab", tags=["System"])
+def data_lab(
+    request: Request,
+    competition_id: int | None = Query(None, gt=0),
+    season_id: int | None = Query(None, gt=0),
+):
+    return lab.data_lab(
+        request.app.state.engine, Filters(competition_id=competition_id, season_id=season_id)
+    )
 
 
 @router.get("/metadata", response_model=Resource[Metadata], tags=["System"])

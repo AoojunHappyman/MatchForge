@@ -5,6 +5,7 @@ import math
 import sqlalchemy as sa
 from fastapi import HTTPException
 
+from pitchiq.api.enrichment import decorate
 from pitchiq.warehouse.mappings import CONTRACTS, PUBLICATIONS, TABLES
 
 
@@ -68,6 +69,10 @@ def predicates(table, filters):
         if not cols:
             raise HTTPException(422, "search is not applicable to this resource")
         clauses.append(sa.or_(*[c.icontains(filters.search, autoescape=True) for c in cols]))
+    if filters.stage:
+        if "competition_stage" not in table.c:
+            raise HTTPException(422, "stage is only applicable to matches")
+        clauses.append(table.c.competition_stage == filters.stage)
     return clauses
 
 
@@ -97,6 +102,7 @@ def collection(engine, name, filters, fixed=None):
             .mappings()
             .all()
         )
+        rows = decorate(conn, rows)
     return {
         "data": rows,
         "pagination": {
@@ -112,6 +118,8 @@ def resource(engine, name, key, value):
     table = TABLES[name]
     with engine.connect() as conn:
         row = conn.execute(sa.select(table).where(table.c[key] == value)).mappings().first()
+        if row is not None:
+            row = decorate(conn, [row])[0]
     if row is None:
         raise HTTPException(404, "Resource not found")
     return {"data": row}
@@ -138,7 +146,7 @@ def metadata(engine):
 
 
 def overview(engine, filters):
-    # Counts only; football metrics are returned unchanged from Gold by other endpoints.
+    # Aggregate published Gold values; never redefine their football formulas.
     if any(
         getattr(filters, k) is not None
         for k in (
@@ -149,6 +157,7 @@ def overview(engine, filters):
             "min_passes",
             "search",
             "sort_by",
+            "stage",
         )
     ):
         raise HTTPException(422, "Overview supports competition_id and season_id")
@@ -165,4 +174,20 @@ def overview(engine, filters):
                     *predicates(table, filters)
                 )
             )
+        team = TABLES["fact_team_tournament_stats"]
+        totals = (
+            conn.execute(
+                sa.select(
+                    sa.func.sum(team.c.goals_for).label("goals"),
+                    sa.func.sum(team.c.xg).label("xg"),
+                    sa.func.sum(team.c.shots).label("shots"),
+                ).where(*predicates(team, filters))
+            )
+            .mappings()
+            .one()
+        )
+        counts.update(totals)
+        counts["players_indexed"] = conn.scalar(
+            sa.select(sa.func.count()).select_from(TABLES["dim_players"])
+        )
     return {"data": counts}

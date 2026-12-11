@@ -1,5 +1,9 @@
 # PitchIQ — Football Intelligence & Scouting Platform
 
+> **Phase 4 web application:** [Frontend setup](docs/frontend_setup.md),
+> [actual results and acceptance criteria](docs/phase4_report.md), and
+> [media attribution](docs/media_attribution.md). The application is branded MatchForge.
+
 > **MatchForge implementation:** Phase 1 code and execution evidence are available in
 > [setup instructions](docs/setup.md), [implementation checklist](docs/implementation_plan.md),
 > and [engineering report](docs/phase1_report.md). The original specification below is

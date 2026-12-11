@@ -1,0 +1,152 @@
+{
+  "provider": "wikimedia",
+  "request_interval": 0.3,
+  "teams": {
+    "Argentina": {
+      "code": "AR",
+      "filename": "Flag of Argentina.svg"
+    },
+    "Australia": {
+      "code": "AU",
+      "filename": "Flag of Australia.svg"
+    },
+    "Belgium": {
+      "code": "BE",
+      "filename": "Flag of Belgium.svg"
+    },
+    "Brazil": {
+      "code": "BR",
+      "filename": "Flag of Brazil.svg"
+    },
+    "Cameroon": {
+      "code": "CM",
+      "filename": "Flag of Cameroon.svg"
+    },
+    "Canada": {
+      "code": "CA",
+      "filename": "Flag of Canada.svg"
+    },
+    "Costa Rica": {
+      "code": "CR",
+      "filename": "Flag of Costa Rica.svg"
+    },
+    "Croatia": {
+      "code": "HR",
+      "filename": "Flag of Croatia.svg"
+    },
+    "Denmark": {
+      "code": "DK",
+      "filename": "Flag of Denmark.svg"
+    },
+    "Ecuador": {
+      "code": "EC",
+      "filename": "Flag of Ecuador.svg"
+    },
+    "England": {
+      "code": "GB-ENG",
+      "filename": "Flag of England.svg"
+    },
+    "France": {
+      "code": "FR",
+      "filename": "Flag of France.svg"
+    },
+    "Germany": {
+      "code": "DE",
+      "filename": "Flag of Germany.svg"
+    },
+    "Ghana": {
+      "code": "GH",
+      "filename": "Flag of Ghana.svg"
+    },
+    "Iran": {
+      "code": "IR",
+      "filename": "Flag of Iran.svg"
+    },
+    "Japan": {
+      "code": "JP",
+      "filename": "Flag of Japan.svg"
+    },
+    "Mexico": {
+      "code": "MX",
+      "filename": "Flag of Mexico.svg"
+    },
+    "Morocco": {
+      "code": "MA",
+      "filename": "Flag of Morocco.svg"
+    },
+    "Netherlands": {
+      "code": "NL",
+      "filename": "Flag of the Netherlands.svg"
+    },
+    "Poland": {
+      "code": "PL",
+      "filename": "Flag of Poland.svg"
+    },
+    "Portugal": {
+      "code": "PT",
+      "filename": "Flag of Portugal.svg"
+    },
+    "Qatar": {
+      "code": "QA",
+      "filename": "Flag of Qatar.svg"
+    },
+    "Saudi Arabia": {
+      "code": "SA",
+      "filename": "Flag of Saudi Arabia.svg"
+    },
+    "Senegal": {
+      "code": "SN",
+      "filename": "Flag of Senegal.svg"
+    },
+    "Serbia": {
+      "code": "RS",
+      "filename": "Flag of Serbia.svg"
+    },
+    "South Korea": {
+      "code": "KR",
+      "filename": "Flag of South Korea.svg"
+    },
+    "Spain": {
+      "code": "ES",
+      "filename": "Flag of Spain.svg"
+    },
+    "Switzerland": {
+      "code": "CH",
+      "filename": "Flag of Switzerland.svg"
+    },
+    "Tunisia": {
+      "code": "TN",
+      "filename": "Flag of Tunisia.svg"
+    },
+    "United States": {
+      "code": "US",
+      "filename": "Flag of the United States.svg"
+    },
+    "Uruguay": {
+      "code": "UY",
+      "filename": "Flag of Uruguay.svg"
+    },
+    "Wales": {
+      "code": "GB-WLS",
+      "filename": "Flag of Wales.svg"
+    }
+  },
+  "players": [
+    {
+      "player_id": 3009,
+      "statsbomb_name": "Kylian Mbappé Lottin",
+      "external_name": "Kylian Mbappé",
+      "team_name": "France",
+      "country_qid": "Q142",
+      "qid": "Q21621995"
+    },
+    {
+      "player_id": 5503,
+      "statsbomb_name": "Lionel Andrés Messi Cuccittini",
+      "external_name": "Lionel Messi",
+      "team_name": "Argentina",
+      "country_qid": "Q414",
+      "qid": "Q615"
+    }
+  ]
+}

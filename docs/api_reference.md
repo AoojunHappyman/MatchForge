@@ -51,7 +51,8 @@ Dimensions support direct filters and applicable membership filters.
 Scoped players use participating player tournament facts; an unused roster
 player remains available in the unfiltered player dimension but has no appearance.
 Match team filters check either home or away; player filters use player-match facts.
-Overview accepts competition/season filters and returns counts, not recalculated metrics.
+Overview accepts competition/season filters and returns counts and sums of published
+Gold goals, xG and shots. It does not redefine metric formulas.
 Inapplicable filters and unknown collection parameters return 422.
 
 Missing resource IDs (including nested resource routes) return 404.
@@ -70,4 +71,27 @@ Only GET routes are provided; there is no arbitrary SQL endpoint.
 ```
 
 CORS is restricted to the comma-separated CORS_ORIGINS environment setting.
-No frontend, authentication, write API or Phase 4 components are included.
+Authentication and write APIs remain outside scope.
+
+## Phase 4 additive fields and routes
+
+- Entity/fact rows add nullable `media`, `team_media`, `home_team_media`,
+  `away_team_media` and `opponent_team_media` where relevant. Assets include
+  `image_url`, `source_url`, `license`, `license_url`, `author`, `attribution`,
+  `asset_type`, and `external_entity_id`. Only verified primary licensed assets
+  on approved hosts are returned. Lookups are batched across the current page.
+- Match rows add home/away team names; facts add opponent names and flags.
+- `stage` filters `dim_matches.competition_stage` exactly; inapplicable use is 422.
+- `GET /api/v1/analytics/options?competition_id=43&season_id=106` returns actual
+  distinct `positions` and `stages` for controls.
+- `GET /api/v1/metadata/data-lab` accepts optional competition/season context and
+  returns publications, catalogue counts, linked successful runs, sanitized
+  quality checks, benchmarks and media coverage. Missing reports give empty
+  evidence lists, never inferred success.
+- Overview adds `players_indexed` (all retained warehouse player identities),
+  `goals`, `xg`, and `shots`. Existing `players` remains scoped participating
+  count: initially 829 indexed versus 680 participating players.
+
+Existing routes, fields, pagination and football formulas remain unchanged.
+Team tournament W/D/L excludes shootout decisions; separate shootout counts and
+match-level final outcomes retain their original Gold meanings.
